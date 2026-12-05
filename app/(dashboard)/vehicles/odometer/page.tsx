@@ -2,42 +2,12 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { PageIntro } from "@/app/components/nature";
+import { PageIntro } from "@/app/components/page-intro";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { ODOMETER_READING_SAVED } from "@/lib/odometer-events";
 
-type Vehicle = {
-  vehicle_id: number;
-  make: string;
-  model: string;
-  year: number;
-  vin: string;
-};
-
-async function getOwnedVehicles() {
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return null;
-
-  const { data: profile, error: profileError } = await supabase
-    .from("users")
-    .select("user_id")
-    .eq("auth_user_id", user.id)
-    .single();
-
-  if (profileError || !profile) {
-    throw new Error("Could not find your user profile.");
-  }
-
-  const { data, error } = await supabase
-    .from("vehicles")
-    .select("vehicle_id, make, model, year, vin")
-    .eq("user_id", profile.user_id)
-    .order("vehicle_id", { ascending: false });
-
-  if (error) throw new Error(error.message);
-  return (data ?? []) as Vehicle[];
-}
+import { getOwnedVehicles, type Vehicle } from "@/lib/owned-vehicles";
 
 export default function OdometerPage() {
   return (
@@ -142,11 +112,9 @@ function OdometerForm({ requestedVehicleId }: { requestedVehicleId: string }) {
   return (
     <main className="bg-gray-50 p-8 text-gray-900">
       <div className="mx-auto max-w-xl space-y-6">
-        <PageIntro eyebrow="EVERY MILE TELLS A STORY" title="Check in with your journey." description="Add a reading to better understand your driving habits over time." />
+        <PageIntro title="Add Odometer Reading" description="Record a vehicle’s mileage for a specific date." />
         <Link href="/vehicles" className="text-green-700 underline">Back to Vehicles</Link>
         <section className="space-y-6 rounded-lg bg-white p-6 shadow">
-          <h1 className="text-2xl font-bold">Add Odometer Reading</h1>
-
           {vehicles.length > 0 ? (
             <form onSubmit={saveReading}>
               <fieldset disabled={isSubmitting} className="space-y-4">
@@ -175,8 +143,7 @@ function OdometerForm({ requestedVehicleId }: { requestedVehicleId: string }) {
               </fieldset>
             </form>
           ) : !error && (
-            <p>You haven&apos;t added any vehicles yet. <PageIntro eyebrow="EVERY MILE TELLS A STORY" title="Check in with your journey." description="Add a reading to better understand your driving habits over time." />
-        <Link href="/vehicles" className="text-green-700 underline">Add a vehicle on the vehicles page</Link> to record a reading.</p>
+            <p>You haven&apos;t added any vehicles yet. <Link href="/vehicles" className="text-green-700 underline">Add a vehicle on the vehicles page</Link> to record a reading.</p>
           )}
 
           {error && <p role="alert" className="text-red-600">{error}</p>}

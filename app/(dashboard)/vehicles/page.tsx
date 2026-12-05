@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { PageIntro } from "@/app/components/nature";
+import { PageIntro } from "@/app/components/page-intro";
 import { supabase } from "@/lib/supabase";
 
 type Vehicle = {
@@ -141,7 +141,7 @@ export default function VehiclesPage() {
   return (
     <main className="bg-gray-50 p-8 text-gray-900">
       <div className="mx-auto max-w-4xl space-y-8">
-        <PageIntro eyebrow="MINDFUL MOBILITY" title="A clearer picture of your journeys." description="Keep your vehicles and mileage in one place. Understanding your routine is the first step toward changing it." />
+        <PageIntro title="Vehicles" description="Manage your vehicles and record mileage." />
 
         <section className="rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-xl font-semibold">My Vehicles</h2>

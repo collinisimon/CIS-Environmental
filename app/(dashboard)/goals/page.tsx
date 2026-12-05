@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PageIntro, HabitNote } from "@/app/components/nature";
+import { PageIntro } from "@/app/components/page-intro";
 import { supabase } from "@/lib/supabase";
 import { useMonthlyMileage } from "@/lib/use-monthly-mileage";
 
@@ -150,9 +150,7 @@ export default function GoalsPage() {
   return (
     <main aria-label="Sustainability Goals" className="p-4 sm:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <PageIntro eyebrow="INTENTION INTO ACTION" title="Small goals. Meaningful change." description="Choose one change to build a more sustainable routine. Every step counts." />
-        <div className="journey-banner"><span className="journey-number">01</span><div><span className="eyebrow">YOUR NEXT CHAPTER</span><h2>Build a habit for a healthier planet.</h2><p>Set a driving goal that works for you, then follow your progress.</p></div><span className="journey-flower" aria-hidden="true">✳</span></div>
-        <div className="detail-grid"><div className="space-y-6">
+        <PageIntro title="Sustainability Goals" description="Set a goal and track your progress." />
         {loading ? <p role="status">Loading your sustainability goal...</p> : loadError ? (
           <div className="space-y-3 rounded-lg bg-white p-6 shadow"><p role="alert" className="text-red-600">{loadError}</p><button onClick={() => setRetry((value) => value + 1)} className="text-green-700 underline">Try again</button></div>
         ) : <>
@@ -184,7 +182,6 @@ export default function GoalsPage() {
             {selection === "Drive Less" && saved?.goal_name !== "Drive Less" && <MileageProgress target={null} />}
           </section>}
         </>}
-        </div><HabitNote /></div>
       </div>
     </main>
   );
