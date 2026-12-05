@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PageIntro, HabitNote } from "@/app/components/nature";
 import { supabase } from "@/lib/supabase";
 import { useMonthlyMileage } from "@/lib/use-monthly-mileage";
 
@@ -149,19 +150,21 @@ export default function GoalsPage() {
   return (
     <main aria-label="Sustainability Goals" className="p-4 sm:p-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div><h1 className="text-2xl font-bold">Sustainability Goals</h1><p className="mt-2 text-gray-600">Choose one change to build a more sustainable routine.</p></div>
+        <PageIntro eyebrow="INTENTION INTO ACTION" title="Small goals. Meaningful change." description="Choose one change to build a more sustainable routine. Every step counts." />
+        <div className="journey-banner"><span className="journey-number">01</span><div><span className="eyebrow">YOUR NEXT CHAPTER</span><h2>Build a habit for a healthier planet.</h2><p>Set a driving goal that works for you, then follow your progress.</p></div><span className="journey-flower" aria-hidden="true">✳</span></div>
+        <div className="detail-grid"><div className="space-y-6">
         {loading ? <p role="status">Loading your sustainability goal...</p> : loadError ? (
           <div className="space-y-3 rounded-lg bg-white p-6 shadow"><p role="alert" className="text-red-600">{loadError}</p><button onClick={() => setRetry((value) => value + 1)} className="text-green-700 underline">Try again</button></div>
         ) : <>
           {message && <p role="status" className="rounded-lg bg-green-50 p-4 text-green-800">{message}</p>}
-          {saved && <section className="max-w-xl space-y-4 rounded-lg bg-white p-6 shadow" aria-labelledby="saved-goal">
+          {saved && <section className="space-y-4 rounded-lg bg-white p-6 shadow" aria-labelledby="saved-goal">
             <h2 id="saved-goal" className="text-lg font-semibold">Your saved goal</h2>
             <p className="text-xl font-bold text-green-700">{saved.goal_name}</p>
             <p className="break-words text-gray-600">{saved.goal_description}</p>
             {!editing && <button onClick={() => { populate(saved); setEditing(true); setMessage(""); }} className="rounded border border-green-700 px-4 py-2 text-green-700">Edit goal</button>}
             {saved.goal_name === "Drive Less" && <MileageProgress target={saved.target_miles_per_month} />}
           </section>}
-          {editing && <section className="max-w-xl space-y-5 rounded-lg bg-white p-6 shadow">
+          {editing && <section className="space-y-5 rounded-lg bg-white p-6 shadow">
             <h2 className="text-lg font-semibold">{saved ? "Change your goal" : "Set your first goal"}</h2>
             <form onSubmit={save}>
               <fieldset disabled={saving} className="space-y-5">
@@ -181,6 +184,7 @@ export default function GoalsPage() {
             {selection === "Drive Less" && saved?.goal_name !== "Drive Less" && <MileageProgress target={null} />}
           </section>}
         </>}
+        </div><HabitNote /></div>
       </div>
     </main>
   );

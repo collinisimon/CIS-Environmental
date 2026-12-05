@@ -45,3 +45,10 @@ Suggested live checks:
 - Equal mileage on two different dates displays 0 miles/month.
 - Another user's vehicles never affect the total or its "As of" date.
 - Saving a new reading updates the card when returning to Dashboard.
+
+# Delete a vehicle
+
+Run `migrations/202611300001_delete_owned_vehicle.sql` in your project's
+Supabase SQL Editor to enable **Delete Vehicle**. The function checks that the
+signed-in caller owns the vehicle and permanently deletes the vehicle and its
+odometer readings in one transaction.

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Leaf } from "@/app/components/nature";
 import { supabase } from "@/lib/supabase";
 
 const tabs = [
@@ -60,32 +61,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   if (!authenticated) {
-    return <main className="p-10">{error ? <p role="alert">{error}</p> : "Loading..."}</main>;
+    return <main className="session-loading"><Leaf /><p>{error ? <span role="alert">{error}</span> : "Getting your green space ready…"}</p></main>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="border-b bg-white px-8 pt-6">
-        <div className="mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
-            <h1 className="text-3xl font-bold">CIS Environmental</h1>
-            <button onClick={signOut} className="rounded bg-gray-800 px-4 py-2 text-white">Sign Out</button>
-          </div>
-          <nav aria-label="Main navigation" className="flex gap-6">
-            {tabs.map((tab) => {
-              const active = tab.href === "/" ? pathname === "/" : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
-              return (
-                <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined}
-                  className={`border-b-2 px-2 pb-3 font-medium ${active ? "border-green-700 text-green-700" : "border-transparent text-gray-600 hover:text-green-700"}`}>
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </nav>
-          {error && <p role="alert" className="py-3 text-red-600">{error}</p>}
-        </div>
-      </header>
-      {children}
+    <div className="app-shell">
+      <a href="#main-content" className="skip-link">Skip to content</a>
+      <aside className="sidebar">
+        <Link href="/" className="brand"><span className="brand-mark"><Leaf /></span><span>CIS<span className="brand-subtitle">ENVIRONMENTAL</span></span></Link>
+        <p className="nav-caption">YOUR GREEN SPACE</p>
+        <nav aria-label="Main navigation" className="main-nav">
+          {tabs.map((tab, index) => {
+            const active = tab.href === "/" ? pathname === "/" : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+            return <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={active ? "active" : ""}>
+              <span aria-hidden="true" className="nav-symbol">{["◫", "↗", "◎"][index]}</span>{tab.label}<span className="nav-arrow" aria-hidden="true">↗</span>
+            </Link>;
+          })}
+        </nav>
+        <div className="sidebar-note"><Leaf /><p>A lighter footprint.<br />A brighter tomorrow.</p><span>One everyday choice at a time.</span></div>
+        <button onClick={signOut} className="sign-out">Sign out <span aria-hidden="true">↗</span></button>
+      </aside>
+      <div className="app-content">
+        <header className="topbar"><span>Your personal sustainability companion</span><span className="earth-badge"><span /> Growing a greener everyday</span></header>
+        {error && <p role="alert" className="px-8 py-3 text-red-600">{error}</p>}
+        <div id="main-content" tabIndex={-1}>{children}</div>
+        <footer className="app-footer"><span>CIS Environmental</span><span>Progress begins with the everyday.</span><Leaf /></footer>
+      </div>
     </div>
   );
 }

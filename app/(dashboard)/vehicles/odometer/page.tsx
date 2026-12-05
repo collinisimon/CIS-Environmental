@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { PageIntro } from "@/app/components/nature";
+import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { ODOMETER_READING_SAVED } from "@/lib/odometer-events";
 
@@ -39,6 +40,19 @@ async function getOwnedVehicles() {
 }
 
 export default function OdometerPage() {
+  return (
+    <Suspense fallback={<main className="p-10">Loading your vehicles...</main>}>
+      <OdometerFormFromUrl />
+    </Suspense>
+  );
+}
+
+function OdometerFormFromUrl() {
+  const requestedVehicleId = useSearchParams().get("vehicleId") ?? "";
+  return <OdometerForm key={requestedVehicleId} requestedVehicleId={requestedVehicleId} />;
+}
+
+function OdometerForm({ requestedVehicleId }: { requestedVehicleId: string }) {
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [vehicleId, setVehicleId] = useState("");
@@ -61,6 +75,9 @@ export default function OdometerPage() {
           return;
         }
         setVehicles(ownedVehicles);
+        if (ownedVehicles.some((vehicle) => String(vehicle.vehicle_id) === requestedVehicleId)) {
+          setVehicleId(requestedVehicleId);
+        }
       } catch (error) {
         if (active) setError(error instanceof Error ? error.message : "Unable to load your vehicles.");
       } finally {
@@ -70,7 +87,7 @@ export default function OdometerPage() {
 
     void initialize();
     return () => { active = false; };
-  }, [router]);
+  }, [requestedVehicleId, router]);
 
   async function saveReading(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,6 +142,7 @@ export default function OdometerPage() {
   return (
     <main className="bg-gray-50 p-8 text-gray-900">
       <div className="mx-auto max-w-xl space-y-6">
+        <PageIntro eyebrow="EVERY MILE TELLS A STORY" title="Check in with your journey." description="Add a reading to better understand your driving habits over time." />
         <Link href="/vehicles" className="text-green-700 underline">Back to Vehicles</Link>
         <section className="space-y-6 rounded-lg bg-white p-6 shadow">
           <h1 className="text-2xl font-bold">Add Odometer Reading</h1>
@@ -157,7 +175,8 @@ export default function OdometerPage() {
               </fieldset>
             </form>
           ) : !error && (
-            <p>You haven&apos;t added any vehicles yet. <Link href="/vehicles" className="text-green-700 underline">Add a vehicle on the vehicles page</Link> to record a reading.</p>
+            <p>You haven&apos;t added any vehicles yet. <PageIntro eyebrow="EVERY MILE TELLS A STORY" title="Check in with your journey." description="Add a reading to better understand your driving habits over time." />
+        <Link href="/vehicles" className="text-green-700 underline">Add a vehicle on the vehicles page</Link> to record a reading.</p>
           )}
 
           {error && <p role="alert" className="text-red-600">{error}</p>}

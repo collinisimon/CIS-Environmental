@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Botanical, Leaf } from "@/app/components/nature";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -77,12 +78,15 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-900">
-      <form onSubmit={handleSubmit} className="w-80 space-y-4 rounded-lg bg-white p-6 shadow">
+    <main className="login-page">
+      <section className="login-story"><div className="brand"><span className="brand-mark"><Leaf /></span><span>CIS<span className="brand-subtitle">ENVIRONMENTAL</span></span></div><div><p className="eyebrow">LIVE LIGHTER. GROW TOGETHER.</p><h2>A greener world<br />starts with us.</h2><p>Turn everyday choices into lasting habits. Your journey toward a lighter footprint starts here.</p><Botanical /></div><span>Small steps. Meaningful change.</span></section>
+      <div className="login-form-wrap">
+      <form onSubmit={handleSubmit} className="login-form space-y-4">
         <h1 className="text-2xl font-bold">
-          CIS Environmental {isSignUp ? "Create Account" : "Login"}
+          {isSignUp ? "Plant your first seed." : "Welcome back."}
         </h1>
 
+        <p className="login-description">{isSignUp ? "Create an account and start your sustainability journey." : "A little progress for you. A little good for the planet."}</p>
         {isSignUp && (
           <>
             <label className="block">
@@ -155,6 +159,7 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         {error && <p role="alert" className="text-red-600">{error}</p>}
         {message && <p role="status" className="text-green-700">{message}</p>}
       </form>
+      </div>
     </main>
   );
 }
