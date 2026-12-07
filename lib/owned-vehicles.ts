@@ -7,7 +7,12 @@ export type Vehicle = {
   year: number;
   vin: string;
   purchase_date: string | null;
+  nickname: string | null;
 };
+
+export function getVehicleTitle(vehicle: Pick<Vehicle, "nickname" | "make" | "model" | "year">) {
+  return vehicle.nickname?.trim() || `${vehicle.make} ${vehicle.model} ${vehicle.year}`;
+}
 
 export async function getOwnedVehicles() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -25,7 +30,7 @@ export async function getOwnedVehicles() {
 
   const { data, error } = await supabase
     .from("vehicles")
-    .select("vehicle_id, make, model, year, vin, purchase_date")
+    .select("vehicle_id, make, model, year, vin, purchase_date, nickname")
     .eq("user_id", profile.user_id)
     .order("vehicle_id", { ascending: false });
 

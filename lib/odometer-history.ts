@@ -1,4 +1,4 @@
-import { getOwnedVehicles } from "@/lib/owned-vehicles";
+import { getOwnedVehicles, getVehicleTitle } from "@/lib/owned-vehicles";
 import { supabase } from "@/lib/supabase";
 
 type ReadingRow = {
@@ -19,7 +19,7 @@ export async function getOdometerHistory() {
   if (!vehicles) throw new Error("Sign in to see your odometer history.");
   const series = vehicles.map((vehicle) => ({
     id: vehicle.vehicle_id,
-    label: `${vehicle.year} ${vehicle.model}`,
+    label: getVehicleTitle(vehicle),
     purchaseDate: vehicle.purchase_date
       ? Date.parse(`${vehicle.purchase_date.slice(0, 10)}T00:00:00Z`)
       : NaN,
