@@ -6,6 +6,7 @@ export type Vehicle = {
   model: string;
   year: number;
   vin: string;
+  purchase_date: string | null;
 };
 
 export async function getOwnedVehicles() {
@@ -24,7 +25,7 @@ export async function getOwnedVehicles() {
 
   const { data, error } = await supabase
     .from("vehicles")
-    .select("vehicle_id, make, model, year, vin")
+    .select("vehicle_id, make, model, year, vin, purchase_date")
     .eq("user_id", profile.user_id)
     .order("vehicle_id", { ascending: false });
 

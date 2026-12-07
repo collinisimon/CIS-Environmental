@@ -113,7 +113,7 @@ function OdometerForm({ requestedVehicleId }: { requestedVehicleId: string }) {
     <main className="bg-gray-50 p-8 text-gray-900">
       <div className="mx-auto max-w-xl space-y-6">
         <PageIntro title="Add Odometer Reading" description="Record a vehicle’s mileage for a specific date." />
-        <Link href="/vehicles" className="text-green-700 underline">Back to Vehicles</Link>
+        <Link href="/vehicles" className="text-link inline-block">← Back to vehicles</Link>
         <section className="space-y-6 rounded-lg bg-white p-6 shadow">
           {vehicles.length > 0 ? (
             <form onSubmit={saveReading}>

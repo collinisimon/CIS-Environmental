@@ -151,17 +151,19 @@ export default function VehiclesPage() {
           ) : (
             <div className="space-y-3">
               {vehicles.map((vehicle) => (
-                <div key={vehicle.vehicle_id} className="rounded border p-4">
-                  <p className="font-semibold">
-                    {vehicle.year} {vehicle.make} {vehicle.model}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    VIN: {vehicle.vin}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Purchased: {vehicle.purchase_date}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-3">
+                <div key={vehicle.vehicle_id} className="vehicle-row flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
+                  <div className="min-w-0">
+                    <h3 className="mb-1 text-base font-semibold">
+                      {vehicle.year} {vehicle.make} {vehicle.model}
+                    </h3>
+                    <p className="break-all text-sm text-gray-600">
+                      VIN: {vehicle.vin}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      Purchased: {vehicle.purchase_date}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <Link
                       href={{ pathname: "/vehicles/odometer", query: { vehicleId: vehicle.vehicle_id } }}
                       aria-label={`Add Odometer Reading for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}

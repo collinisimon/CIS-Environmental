@@ -1,7 +1,7 @@
 # Average monthly miles
 
 Run `migrations/202611050001_average_monthly_miles.sql` in your project's
-Supabase SQL Editor before using the Dashboard card. It creates
+Supabase SQL Editor before using the Goals page. It creates
 `public.get_average_monthly_miles()`; the frontend calls it without arguments.
 The migration does not change existing records or RLS policies.
 
@@ -31,9 +31,9 @@ latest endpoint date among qualifying vehicles. Zero miles is a valid result;
 no qualifying vehicles returns null. Decreasing odometer readings are not
 silently corrected and contribute a negative rate under the requested formula.
 
-The card refreshes on Dashboard entry, after a successful odometer submission,
-and when returning to the browser tab. It displays RPC failures separately from
-insufficient readings.
+The Dashboard calculates the same statistic from its odometer history, using
+only readings in the selected time range. It refreshes on Dashboard entry,
+after a successful odometer submission, and when returning to the browser tab.
 
 Suggested live checks:
 

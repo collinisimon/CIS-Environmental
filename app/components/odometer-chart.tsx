@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ODOMETER_READING_SAVED } from "@/lib/odometer-events";
-import { getOdometerHistory, type OdometerHistory } from "@/lib/odometer-history";
+import { MileageRangeSelect } from "@/app/components/mileage-range-select";
+import type { MileageRange, OdometerHistory } from "@/lib/odometer-history";
 
 const width = 800;
 const height = 310;
@@ -17,56 +17,35 @@ const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 20 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-export function OdometerChart() {
-  const [history, setHistory] = useState<OdometerHistory>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [retry, setRetry] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    let request = 0;
-
-    async function load() {
-      const current = ++request;
-      try {
-        const data = await getOdometerHistory();
-        if (active && current === request) {
-          setHistory(data);
-          setError(false);
-        }
-      } catch {
-        if (active && current === request) setError(true);
-      } finally {
-        if (active && current === request) setLoading(false);
-      }
-    }
-
-    void load();
-    window.addEventListener(ODOMETER_READING_SAVED, load);
-    window.addEventListener("focus", load);
-    return () => {
-      active = false;
-      window.removeEventListener(ODOMETER_READING_SAVED, load);
-      window.removeEventListener("focus", load);
-    };
-  }, [retry]);
-
+export function OdometerChart({ history, hasReadings, loading, error, retry, range, onRangeChange }: {
+  history: OdometerHistory;
+  hasReadings: boolean;
+  loading: boolean;
+  error: boolean;
+  retry: () => void;
+  range: MileageRange;
+  onRangeChange: (range: MileageRange) => void;
+}) {
   return (
     <section aria-labelledby="odometer-chart-title" aria-busy={loading} className="mt-5 space-y-4 rounded-lg bg-white p-4 sm:p-6">
-      <header>
-        <h2 id="odometer-chart-title" className="text-lg font-semibold">Odometer readings over time</h2>
-        <p className="mt-1 text-sm text-gray-600">Each point shows the total mileage recorded on that date.</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="odometer-chart-title" className="text-lg font-semibold">Odometer readings over time</h2>
+          <p className="mt-1 text-sm text-gray-600">Each point shows the total mileage recorded on that date.</p>
+        </div>
+        <MileageRangeSelect range={range} onChange={onRangeChange} section="odometer readings" />
       </header>
       {loading ? (
         <p role="status" className="text-gray-600">Loading odometer readings…</p>
       ) : error ? (
         <div className="space-y-2">
           <p role="alert" className="text-red-600">Unable to load odometer readings.</p>
-          <button className="text-green-700 underline" onClick={() => setRetry((count) => count + 1)}>Try again</button>
+          <button className="text-green-700 underline" onClick={retry}>Try again</button>
         </div>
       ) : history.some((vehicle) => vehicle.readings.length > 0) ? (
-        <HistoryPlot history={history} />
+        <HistoryPlot key={range} history={history} />
+      ) : hasReadings ? (
+        <p role="status" className="text-gray-600">No odometer readings in this time range.</p>
       ) : (
         <p className="text-gray-600">
           No odometer readings yet. <Link href="/vehicles/odometer" className="text-green-700 underline">Log a reading</Link> to start the chart.

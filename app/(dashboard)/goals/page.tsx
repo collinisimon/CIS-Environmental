@@ -49,7 +49,7 @@ function MileageProgress({ target }: { target: number | null }) {
         ) : miles < 0 ? <p className="text-amber-800">Your odometer readings produce a negative estimate. Check your readings before comparing progress.</p> : (
           <div className="space-y-3">
             <p><span className="text-2xl font-bold text-green-700">{Math.round(miles).toLocaleString("en-US")}</span> estimated miles/month</p>
-            <p className="text-sm text-gray-600">As of {new Date(`${statistic.as_of}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" })}. Uses the same average as your dashboard.</p>
+            <p className="text-sm text-gray-600">All-time average as of {new Date(`${statistic.as_of}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" })}.</p>
             {target != null && target >= 0 ? <>
               <p>Target: {Number(target).toLocaleString("en-US")} miles/month</p>
               <progress aria-label="Monthly mileage compared with target" className="h-3 w-full accent-green-700" max={target > 0 ? target : 1} value={target > 0 ? Math.min(miles, target) : miles > 0 ? 1 : 0} />

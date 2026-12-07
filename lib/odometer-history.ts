@@ -20,6 +20,9 @@ export async function getOdometerHistory() {
   const series = vehicles.map((vehicle) => ({
     id: vehicle.vehicle_id,
     label: `${vehicle.year} ${vehicle.model}`,
+    purchaseDate: vehicle.purchase_date
+      ? Date.parse(`${vehicle.purchase_date.slice(0, 10)}T00:00:00Z`)
+      : NaN,
     readings: [] as OdometerReading[],
   }));
 
@@ -62,3 +65,38 @@ export async function getOdometerHistory() {
 }
 
 export type OdometerHistory = Awaited<ReturnType<typeof getOdometerHistory>>;
+
+export type MileageRange = "all" | "1" | "5";
+
+export function filterOdometerHistory(history: OdometerHistory, range: MileageRange, today = new Date()) {
+  if (range === "all") return history;
+
+  // Reading dates are stored as UTC midnight for the selected calendar day.
+  const month = today.getMonth();
+  const year = today.getFullYear() - Number(range);
+  const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const start = Date.UTC(year, month, Math.min(today.getDate(), lastDayOfMonth));
+  const end = Date.UTC(today.getFullYear(), month, today.getDate());
+
+  return history.map((vehicle) => ({
+    ...vehicle,
+    readings: vehicle.readings.filter(({ date }) => date >= start && date <= end),
+  }));
+}
+
+export function calculateMonthlyMileage(history: OdometerHistory) {
+  let total = 0;
+  let asOf = -Infinity;
+
+  for (const { readings, purchaseDate } of history) {
+    const first = readings.find(({ date }) => date >= purchaseDate);
+    const last = readings.at(-1);
+    if (!first || !last || last.date <= first.date) continue;
+
+    const elapsedDays = (last.date - first.date) / 86_400_000;
+    total += (last.mileage - first.mileage) * 30.4375 / elapsedDays;
+    asOf = Math.max(asOf, last.date);
+  }
+
+  return Number.isFinite(asOf) ? { total, asOf } : null;
+}

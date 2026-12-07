@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f6f8;
-  --foreground: #17242e;
-  --border: #dbe2e7;
-  --muted: #4d5e6b;
-  --accent: #17624e;
-  --accent-dark: #104a3b;
+  --background: #f3f6f4;
+  --foreground: #172823;
+  --border: #dbe4de;
+  --muted: #50645b;
+  --accent: #17634e;
+  --accent-dark: #104936;
+  --evergreen: #102e25;
+  --panel-shadow: 0 2px 4px #102e2506, 0 10px 24px #102e2508;
 }
 
 @theme inline {
@@ -23,7 +25,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -39,24 +41,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 input, select {
   min-height: 44px;
   background: white;
-  border-color: #aebbc4;
-  border-radius: 6px;
+  border-color: #a8b9af;
+  border-radius: 8px;
 }
 
 input::placeholder { color: var(--muted); }
-button.rounded, a.rounded { border-radius: 6px; font-weight: 600; }
+button.rounded, a.rounded { border-radius: 8px; font-weight: 650; }
 button.bg-green-700:hover, a.bg-green-700:hover { background: var(--accent-dark); }
 
 section.bg-white, div.bg-white {
   border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: none;
+  border-radius: 16px;
+  box-shadow: var(--panel-shadow);
 }
 
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 242px minmax(0, 1fr);
 }
 
 .sidebar {
@@ -65,82 +67,102 @@ section.bg-white, div.bg-white {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: 30px;
-  padding: 28px 18px 20px;
-  background: white;
-  border-right: 1px solid var(--border);
+  gap: 26px;
+  padding: 30px 18px 20px;
+  background: var(--evergreen);
+  color: white;
 }
 
 .brand {
-  color: var(--foreground);
-  font-size: 17px;
-  font-weight: 700;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -.025em;
   line-height: 1.35;
 }
 
-.sidebar .brand { margin-inline: 10px; }
-.main-nav { display: grid; gap: 4px; }
+.sidebar .brand {
+  padding: 4px 10px 24px;
+  border-bottom: 1px solid #ffffff26;
+}
+.main-nav { display: grid; gap: 6px; }
 
 .main-nav a, .sign-out {
-  padding: 10px 12px;
-  border-radius: 6px;
-  color: var(--muted);
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #d5e4db;
   font-weight: 600;
 }
 
-.main-nav a:hover, .sign-out:hover { background: var(--background); }
-.main-nav a.active { background: #e8f2ee; color: var(--accent-dark); }
-.sign-out { margin-top: auto; text-align: left; }
+.main-nav a:hover, .sign-out:hover { background: #ffffff14; color: white; }
+.main-nav a.active { background: #ffffff20; color: white; box-shadow: inset 3px 0 #91cfac; }
+.sidebar :focus-visible { outline-color: #a6e3bd; }
+.sign-out { margin-top: auto; text-align: left; border: 1px solid #ffffff26; }
 .app-content main { padding: clamp(24px, 4vw, 56px); }
-.page-intro { margin-bottom: 24px; }
-.page-intro h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.025em; }
+.page-intro { margin-bottom: 26px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+.page-intro h1 { font-size: clamp(30px, 3.7vw, 46px); font-weight: 720; letter-spacing: -.045em; }
 .page-intro p { margin-top: 8px; color: var(--muted); }
 
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+.mileage-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(115deg, #eaf4ed, white 72%);
 }
-
-.dashboard-grid > section { display: flex; flex-direction: column; }
 .mileage-card [aria-live] { min-height: 80px; }
-.text-link {
-  margin-top: auto;
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
-  color: var(--accent);
-  font-weight: 600;
+.mileage-value {
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.055em;
+  line-height: 1.15;
 }
-
+.mileage-value span { letter-spacing: 0; }
+.text-link { color: var(--accent); font-weight: 650; text-underline-offset: 3px; }
 .text-link:hover { text-decoration: underline; }
+.vehicle-row { border-color: var(--border); background: #f8faf8; }
 progress { overflow: hidden; border: 0; border-radius: 6px; background: #e2e9e7; accent-color: var(--accent); }
 progress::-webkit-progress-bar { background: #e2e9e7; }
 progress::-webkit-progress-value { background: var(--accent); }
 
-.login-page, .session-loading {
+.session-loading {
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px 16px;
 }
 
-.login-form {
-  width: min(100%, 440px);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: white;
-  padding: clamp(22px, 5vw, 36px);
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
 }
-
-.login-form .brand {
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 16px;
+.login-brand-panel {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(28px, 5.5vw, 88px);
+  background: linear-gradient(145deg, #102e25 15%, #184835);
+  color: white;
 }
-
-.login-form input { padding: 10px 12px; }
-.login-form button[type=submit] { min-height: 44px; }
-.login-description, .session-loading { color: var(--muted); }
+.login-brand-panel .brand { padding-bottom: 20px; border-bottom: 1px solid #ffffff30; }
+.login-product { align-self: center; padding-block: 48px; }
+.login-headline {
+  max-width: 10ch;
+  font-size: clamp(44px, 6.2vw, 94px);
+  font-weight: 710;
+  line-height: 1;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+.login-summary { margin-top: 24px; max-width: 34ch; color: #d2e5d8; font-size: 17px; }
+.login-form-panel { display: grid; place-items: center; padding: clamp(24px, 5vw, 80px); background: #fbfcfb; }
+.login-form { display: grid; gap: 18px; width: min(100%, 388px); }
+.login-form h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 720; letter-spacing: -.045em; }
+.login-form header { margin-bottom: 10px; }
+.login-form input { min-height: 48px; padding: 10px 12px; }
+.login-form button[type=submit] { min-height: 48px; margin-top: 4px; }
+.login-switch { padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); }
+.login-switch span { color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.session-loading { color: var(--muted); }
 
 .skip-link {
   position: fixed;
@@ -165,13 +187,16 @@ progress::-webkit-progress-value { background: var(--accent); }
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
   }
-  .sidebar .brand { margin-inline: 0; }
+  .sidebar .brand { padding: 0; border: 0; }
   .main-nav { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(3, 1fr); }
   .main-nav a { text-align: center; }
   .sign-out { margin: 0; }
   .app-content main { padding: 24px 16px; }
-  .dashboard-grid { grid-template-columns: 1fr; }
+  .login-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login-brand-panel { padding: 22px 24px; }
+  .login-product { padding-block: 22px 2px; }
+  .login-headline { max-width: 16ch; font-size: clamp(32px, 6vw, 48px); }
+  .login-summary { margin-top: 10px; font-size: 14px; }
+  .login-form-panel { align-items: start; padding-block: 30px 44px; }
 }
